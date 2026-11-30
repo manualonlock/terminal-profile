@@ -3,6 +3,17 @@
 # ---------------------------------------------------------------------------
 export PATH="$HOME/.local/bin:$PATH"
 
+if [[ -d "$HOME/.local/share/terminal-profile/node/bin" ]]; then
+    export PATH="$HOME/.local/share/terminal-profile/node/bin:$PATH"
+fi
+
+# Optional user tools
+[[ -d "$HOME/.opencode/bin" ]] && export PATH="$HOME/.opencode/bin:$PATH"
+[[ -d "$HOME/bin" ]] && export PATH="$HOME/bin:$PATH"
+[[ -d "$HOME/scripts" ]] && export PATH="$HOME/scripts:$PATH"
+[[ -d "/Applications/Docker.app/Contents/Resources/bin" ]] && \
+    export PATH="$PATH:/Applications/Docker.app/Contents/Resources/bin"
+
 # ---------------------------------------------------------------------------
 # History
 # ---------------------------------------------------------------------------
@@ -60,6 +71,7 @@ alias project_root="git rev-parse --show-toplevel"
 alias lzd='lazydocker'
 alias lgit='lazygit'
 alias vim='nvim'
+alias v='nvim'
 
 if command -v lsd &>/dev/null; then
     alias ls="lsd"
@@ -84,7 +96,17 @@ bindkey '^?' backward-delete-char                   # backspace past insert poin
 # ---------------------------------------------------------------------------
 # Tools
 # ---------------------------------------------------------------------------
-command -v fzf &>/dev/null && source <(fzf --zsh)          # ^R history, ^T files, Alt-C cd
+if command -v fzf &>/dev/null; then
+    if fzf_setup="$(fzf --zsh 2>/dev/null)"; then
+        eval "$fzf_setup"                                  # ^R history, ^T files, Alt-C cd
+    else
+        for fzf_script in /usr/share/doc/fzf/examples/{completion,key-bindings}.zsh; do
+            [[ -r "$fzf_script" ]] && source "$fzf_script"
+        done
+        unset fzf_script
+    fi
+    unset fzf_setup
+fi
 command -v zoxide &>/dev/null && eval "$(zoxide init zsh)"  # `z <dir>`
 
 # Prompt (skipped in Apple Terminal — no true color there)

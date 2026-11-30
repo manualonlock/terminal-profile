@@ -1,6 +1,6 @@
 -- LSP: Mason installs servers, mason-lspconfig (v2) enables them via vim.lsp.enable(),
 -- nvim-lspconfig ships the server configs, blink.cmp provides completion.
-local servers = { "pyright", "ts_ls", "gopls", "lua_ls", "bashls" }
+local servers = require("profile_tools").servers
 
 return {
 	{
@@ -64,6 +64,28 @@ return {
 				end,
 			})
 
+			-- Java: a lone .java file (no pom/gradle/.git) still gets a project rooted at
+			-- its folder, otherwise jdtls only reports syntax errors and `gd` finds nothing.
+			-- classFileContentsSupport lets `gd` open JDK/library classes (jdt:// URIs,
+			-- read by nvim-jdtls below).
+			-- Start the server with the installer-provided JDK even if JAVA_HOME points at an older project JDK.
+			local jdk
+			if vim.fn.has("mac") == 1 then
+				jdk = vim.fn.expand("~/Library/Java/JavaVirtualMachines/openjdk-25.jdk/Contents/Home")
+			else
+				jdk = vim.fn.glob("/usr/lib/jvm/java-25-openjdk-*", false, true)[1]
+			end
+			vim.lsp.config("jdtls", {
+				cmd_env = jdk and vim.fn.executable(jdk .. "/bin/java") == 1 and { JAVA_HOME = jdk } or nil,
+				root_dir = function(bufnr, on_dir)
+					local root = vim.fs.root(bufnr, vim.lsp.config.jdtls.root_markers)
+					on_dir(root or vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr)))
+				end,
+				init_options = {
+					extendedClientCapabilities = { classFileContentsSupport = true },
+				},
+			})
+
 			require("mason-lspconfig").setup({
 				ensure_installed = servers,
 				-- stylua is a formatter, not something we want running as an LSP
@@ -125,6 +147,9 @@ return {
 			})
 		end,
 	},
+
+	-- Opens jdt:// buffers (decompiled JDK/library classes) that jdtls returns for `gd`
+	{ "mfussenegger/nvim-jdtls", ft = "java" },
 
 	-- Completion
 	{

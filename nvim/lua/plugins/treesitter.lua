@@ -1,10 +1,6 @@
 -- nvim-treesitter `main` branch: it only installs parsers; highlighting is started
 -- by Neovim itself. Compiling parsers needs the `tree-sitter` CLI (brew install tree-sitter-cli).
-local parsers = {
-	"bash", "css", "diff", "dockerfile", "go", "gomod", "html", "java", "javascript", "json",
-	"lua", "luadoc", "markdown", "markdown_inline", "python", "query", "regex", "rust", "sql",
-	"toml", "tsx", "typescript", "vim", "vimdoc", "xml", "yaml",
-}
+local parsers = require("profile_tools").parsers
 
 return {
 	"nvim-treesitter/nvim-treesitter",
@@ -13,7 +9,7 @@ return {
 	build = ":TSUpdate",
 	config = function()
 		local ts = require("nvim-treesitter")
-		if vim.fn.executable("tree-sitter") == 1 then
+		if not vim.env.TERMINAL_PROFILE_INSTALL and vim.fn.executable("tree-sitter") == 1 then
 			local installed = ts.get_installed()
 			local missing = vim.tbl_filter(function(p)
 				return not vim.list_contains(installed, p)

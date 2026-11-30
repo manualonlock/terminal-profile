@@ -4,19 +4,21 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 ## Project Overview
 
-Terminal profile configuration repository that sets up a complete development environment with ZSH, Neovim, Oh My Posh, Ghostty terminal, and Fastfetch. Supports macOS (Homebrew) and Linux (apt, dnf, yum, pacman).
+Terminal profile configuration repository that sets up a development environment with ZSH, Neovim, Oh My Posh, Ghostty, and Fastfetch. The full installer supports macOS with Homebrew and Ubuntu 24.04 or later with apt.
 
 ## Installation
 
 ```bash
 ./install.sh                 # full install
 ./install.sh --configs-only  # only re-copy configs (re-apply theme)
+./install.sh --desktop       # also install optional macOS apps
 ```
 
 This script:
 - Detects the package manager automatically
 - Installs dependencies (fonts, ZSH tools, Neovim, Oh My Posh, etc.)
 - Copies config directories to `~/.config/`
+- Prepares Neovim plugins, Tree-sitter parsers, and Mason language servers, including Java and C/C++
 - Sets up ZSH autosuggestions plugin
 - Appends source line to `~/.zshrc`
 
@@ -39,5 +41,6 @@ This script:
 - `<leader>ff` - Find files
 - `<leader>fg` - Live grep
 - `<leader>b` - Open file explorer
+- `Ctrl+\` - Toggle the terminal split
 
 **Oh My Posh**: Config loaded from `~/.config/posh/posh.json`, skipped in Apple Terminal
